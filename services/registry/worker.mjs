@@ -1,5 +1,6 @@
 import {parse,answer,rdata} from '../../packages/dns-protocol/index.mjs';
 import {html,css,js} from '../../apps/control-centre/ui.mjs';
+import {approvedOrigin,landing,destination} from '../../apps/gateway/public.mjs';
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
 const json=(x,status=200)=>Response.json(x,{status,headers});
 const text=(body,type)=>new Response(body,{headers:{...headers,'Content-Type':type}});
@@ -10,16 +11,31 @@ async function body(req){if(req.headers.get('Content-Type')?.split(';')[0]!=='ap
 const gateway='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AHI Network</title><link rel="stylesheet" href="/control.css"></head><body><header>AHI NETWORK™</header><main><h1>Artificial Hyperintelligence Network</h1><p>Engineered by MAH Quantum™</p><section><h2>Private namespace</h2><p>This development gateway is not a public .ahi delegation or a native .ahi HTTPS service.</p><a href="/control">Administrator Control Centre</a></section></main></body></html>';
 export default {async fetch(req,env){try{
  const u=new URL(req.url),p=u.pathname,m=req.method;
- if(m==='GET'&&p==='/')return text(gateway,'text/html; charset=utf-8');
+ if(m==='GET'&&p==='/')return text(landing(),'text/html; charset=utf-8');
  if(m==='GET'&&p==='/control')return text(html,'text/html; charset=utf-8');
  if(m==='GET'&&p==='/control.css')return text(css,'text/css; charset=utf-8');
  if(m==='GET'&&p==='/control.js')return text(js,'application/javascript; charset=utf-8');
  if(m==='GET'&&p==='/health')return json({service:'AHI Network',stage:'development',databaseBound:!!env.DB});
+ if(m==='GET'&&(p==='/directory'||p==='/open')){
+ if(!env.DB)return json({error:'Database not configured'},503);
+ if(p==='/directory'){const rows=(await env.DB.prepare("SELECT name,origin FROM domains WHERE status='active' AND origin IS NOT NULL ORDER BY name LIMIT 100").all()).results;return json(rows.filter(x=>approvedOrigin(x.origin)));}
+ const name=(u.searchParams.get('name')||'').toLowerCase().trim();if(!validName(name))return json({error:'Invalid private address'},400);
+ const row=await env.DB.prepare("SELECT origin FROM domains WHERE name=? AND status='active'").bind(name).first();
+ return new Response(destination(name,row?.origin),{status:approvedOrigin(row?.origin)?200:404,headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
+ }
  if(!await authorized(req,env))return json({error:'Unauthorized'},401);
  if(!env.DB)return json({error:'Database not configured'},503);
  const db=env.DB;
- if(p==='/api/domains'&&m==='GET')return json((await db.prepare('SELECT name,status FROM domains ORDER BY name LIMIT 100').all()).results);
+ if(p==='/api/domains'&&m==='GET')return json((await db.prepare('SELECT name,status,origin FROM domains ORDER BY name LIMIT 100').all()).results);
  if(p==='/api/records'&&m==='GET')return json((await db.prepare('SELECT name,type,value,ttl FROM records ORDER BY name,type,value LIMIT 1600').all()).results);
+ if(p==='/api/origin'&&m==='POST'){
+ let x;try{x=await body(req);if(!validName(x.name))throw Error();}catch{return json({error:'Invalid request'},400);}
+ const origin=x.origin===null?null:approvedOrigin(x.origin);
+ if(x.origin!==null&&!origin)return json({error:'Use an approved HTTPS origin (mahquantum.tech, vercel.app, or workers.dev), without query, fragment or credentials'},400);
+ const result=await db.batch([db.prepare('UPDATE domains SET origin=? WHERE name=?').bind(origin,x.name),db.prepare('INSERT INTO audit(action,target) SELECT ?,? WHERE changes()>0').bind('origin:update',x.name)]);
+ return result[0].meta.changes?json({ok:true}):json({error:'Unknown name'},404);
+ }
+ if(p==='/api/audit'&&m==='GET')return json((await db.prepare('SELECT action,target,created_at FROM audit ORDER BY id DESC LIMIT 100').all()).results);
  if((p==='/api/domains'&&m==='POST')||(p==='/api/status'&&m==='POST')||(p==='/api/records'&&['POST','DELETE'].includes(m))){
  let x;try{x=await body(req);if(!validName(x.name))throw Error('Invalid private domain');}catch{return json({error:'Invalid request'},400);}
  let stmt,action;

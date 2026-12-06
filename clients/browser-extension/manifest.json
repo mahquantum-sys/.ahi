@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "AHI Connect",
+  "version": "0.1.0",
+  "description": "Open private AHI addresses via the HTTPS compatibility gateway.",
+  "omnibox": {
+    "keyword": "ahi"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
