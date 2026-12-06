@@ -22,3 +22,8 @@ jobs:
           curl --fail --max-time 15 "$BASE/control" | grep -F 'Control Centre'
           test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$BASE/api/domains")" = 401
           test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$BASE/dns-query")" = 401
+
+          curl --fail --max-time 15 "$BASE/directory" | jq -e 'any(.[]; .name == "api.mahquantum.ahi" and (.origin | endswith("/health")))'
+          curl --fail --max-time 15 "$BASE/open?name=api.mahquantum.ahi" | grep -F 'Continue to HTTPS destination'
+          test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$BASE/open?name=not-registered.ahi")" = 404
+          test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' "$BASE/api/origin")" = 401
