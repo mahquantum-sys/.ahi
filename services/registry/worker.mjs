@@ -1,6 +1,6 @@
 import {parse,answer,rdata} from '../../packages/dns-protocol/index.mjs';
 import {html,css,js} from '../../apps/control-centre/ui.mjs';
-import {approvedOrigin,landing,destination} from '../../apps/gateway/public.mjs';
+import {approvedOrigin,landing,destination,localRoute} from '../../apps/gateway/public.mjs';
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
 const json=(x,status=200)=>Response.json(x,{status,headers});
 const text=(body,type)=>new Response(body,{headers:{...headers,'Content-Type':type}});
@@ -21,6 +21,11 @@ export default {async fetch(req,env){try{
  if(p==='/directory'){const rows=(await env.DB.prepare("SELECT name,origin FROM domains WHERE status='active' AND origin IS NOT NULL ORDER BY name LIMIT 100").all()).results;return json(rows.filter(x=>approvedOrigin(x.origin)));}
  const name=(u.searchParams.get('name')||'').toLowerCase().trim();if(!validName(name))return json({error:'Invalid private address'},400);
  const row=await env.DB.prepare("SELECT origin FROM domains WHERE name=? AND status='active'").bind(name).first();
+ // Render the same first-party route directly; no 3xx, no proxy, no credentials forwarded.
+ const route=localRoute(row?.origin);
+ if(route==='/')return text(landing(),'text/html; charset=utf-8');
+ if(route==='/health')return json({service:'AHI Network',stage:'development',databaseBound:!!env.DB});
+ if(route==='/control')return text(html,'text/html; charset=utf-8');
  return new Response(destination(name,row?.origin),{status:approvedOrigin(row?.origin)?200:404,headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
  }
  if(!await authorized(req,env))return json({error:'Unauthorized'},401);
