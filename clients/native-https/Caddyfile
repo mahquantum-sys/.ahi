@@ -1,0 +1,46 @@
+# AHI native private HTTPS proof of concept. Loopback only.
+{
+    admin off
+    skip_install_trust
+    auto_https disable_redirects
+    storage file_system {
+        root ./ahi-local-data
+    }
+}
+
+(ahi_backend) {
+    reverse_proxy https://ahi-network.mahquantum-c4c.workers.dev {
+        header_up Host ahi-network.mahquantum-c4c.workers.dev
+        header_up -Cookie
+    }
+}
+
+mahquantum.ahi, www.mahquantum.ahi {
+    bind 127.0.0.1
+    tls internal
+    @root path /
+    handle @root {
+        rewrite * /open?name={http.request.host}
+        import ahi_backend
+    }
+    @public path /open /directory /health /control.css
+    handle @public {
+        import ahi_backend
+    }
+    handle {
+        respond "This private client supports public gateway routes only. Use the Cloudflare Control Centre for administration." 404
+    }
+}
+
+api.mahquantum.ahi {
+    bind 127.0.0.1
+    tls internal
+    @root path /
+    handle @root {
+        rewrite * /open?name=api.mahquantum.ahi
+        import ahi_backend
+    }
+    handle {
+        respond 404
+    }
+}
