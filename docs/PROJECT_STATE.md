@@ -20,3 +20,5 @@ Cloudflare D1 verified six active published names: mahquantum.ahi and www.mahqua
 
 ## First-party direct content
 Gateway lookup now serves the same local landing, health and Control Centre response for active mappings to the exact AHI Worker origin and approved public paths, without an intermediate link or HTTP redirect. External destinations retain explicit confirmation; no arbitrary reverse proxy. Browser URL remains workers.dev/open?name=...; native .ahi TLS not implemented. CI and cloud redeployment pending at commit time.
+
+Direct-rendering deployment accepted by Cloudflare at 2026-12-06 02:04:42 UTC; ADMIN_TOKEN and DB bindings preserved. Source commit 35f558d12aec00725b3dbb16a4dcb97c82d1d406; unit and migration CI passed (47596293266). Live smoke workflow updated to compare actual HTML/JSON and require HTTP 200 without following redirects: https://github.com/mahquantum-sys/.ahi/actions/runs/47596352167 (status at check: completed, conclusion: success). No paid resources, public DNS or MX changes. Native private HTTPS remains pending.
