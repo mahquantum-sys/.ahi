@@ -1,0 +1,3 @@
+# Free-only deployment gate
+
+The Workers.dev namespace is initialized. Before creating any D1/Worker resources, verify Workers Free subscription (Billing Read or owner dashboard evidence), current quotas and applicable terms. No R2, paid email sending, automatic upgrades, or paid runners. Keep secrets out of source: provision a random ADMIN_TOKEN of at least 32 characters via Worker secrets. Apply 0001 then 0002 to a new D1 database, bind DB, upload all three ES modules preserving imports, enable workers.dev, verify health, auth rejection and authenticated TXT resolution. The gateway is not native .ahi TLS. Do not deploy as production: rate limits, full DNS standards, backup and identity remain incomplete.
