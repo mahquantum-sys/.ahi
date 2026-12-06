@@ -1,0 +1,3 @@
+# Project state
+
+2026-12-06: GitHub initial README committed. Registry schema and 26 reserved names, authenticated read API, minimal gateway and initial A-record DoH implementation added in this changeset. Not deployed or production tested. DNS lacks EDNS, AAAA encoding, other record types, caching, negative SOA, CNAME handling and rate limiting. Admin mutations, full UI, mail, clients and PKI pending. Cloudflare account billing read denied; workers.dev not configured. No paid resources initiated. Repository public; no secrets included. Deploy only after free-plan verification. Local tests supplied; execution not yet verified.
