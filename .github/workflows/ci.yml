@@ -1,0 +1,35 @@
+name: AHI Registry CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ahi-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  registry-tests:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - name: Verify SQLite migrations
+        run: |
+          python3 - <<'PY'
+          import sqlite3, pathlib
+          db = sqlite3.connect(':memory:')
+          for path in sorted(pathlib.Path('infrastructure/migrations').glob('*.sql')):
+              db.executescript(path.read_text())
+          assert db.execute('SELECT COUNT(*) FROM domains').fetchone()[0] == 26
+          assert db.execute("SELECT status FROM domains WHERE name='mahquantum.ahi'").fetchone()[0] == 'active'
+          assert db.execute("SELECT value FROM records WHERE name='mahquantum.ahi' AND type=16").fetchone()[0] == 'AHI Network private registry'
+          print('Migration checks passed')
+          PY
