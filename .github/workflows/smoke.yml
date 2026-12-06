@@ -24,6 +24,14 @@ jobs:
           test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$BASE/dns-query")" = 401
 
           curl --fail --max-time 15 "$BASE/directory" | jq -e 'any(.[]; .name == "api.mahquantum.ahi" and (.origin | endswith("/health")))'
-          curl --fail --max-time 15 "$BASE/open?name=api.mahquantum.ahi" | grep -F 'Continue to HTTPS destination'
+          curl --fail --max-time 15 "$BASE/health" -o original.json
+          test "$(curl -sS --max-time 15 -o alias.json -w '%{http_code}' "$BASE/open?name=api.mahquantum.ahi")" = 200
+          cmp original.json alias.json
+          curl --fail --max-time 15 "$BASE/control" -o original.html
+          test "$(curl -sS --max-time 15 -o alias.html -w '%{http_code}' "$BASE/open?name=admin.mahquantum.ahi")" = 200
+          cmp original.html alias.html
+          curl --fail --max-time 15 "$BASE/" -o original-home.html
+          test "$(curl -sS --max-time 15 -o alias-home.html -w '%{http_code}' "$BASE/open?name=mahquantum.ahi")" = 200
+          cmp original-home.html alias-home.html
           test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$BASE/open?name=not-registered.ahi")" = 404
           test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' "$BASE/api/origin")" = 401
