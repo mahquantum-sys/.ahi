@@ -1,0 +1,24 @@
+name: AHI live smoke test
+on:
+  push:
+    paths:
+      - '.github/workflows/smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify HTTPS gateway, health, and locked API
+        env:
+          BASE: https://ahi-network.mahquantum-c4c.workers.dev
+        run: |
+          set -eu
+          curl --fail --retry 3 --retry-delay 3 --max-time 15 "$BASE/health" | jq -e '.service == "AHI Network" and .databaseBound == true'
+          curl --fail --max-time 15 "$BASE/" | grep -F 'AHI NETWORK'
+          curl --fail --max-time 15 "$BASE/control" | grep -F 'Control Centre'
+          test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$BASE/api/domains")" = 401
+          test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$BASE/dns-query")" = 401
