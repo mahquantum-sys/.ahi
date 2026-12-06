@@ -15,3 +15,5 @@ Live redeployment successful after CI run 47595255072. ADMIN_TOKEN secret bindin
 
 ## Cloudflare-only access follow-up
 Owner withdrew Vercel. AHI Connect 0.2 adds popup and scoped declarative main-frame compatibility redirects for six exact corporate hostname roots. Browser device testing pending; omnibox keyword and public gateway remain fallback. No native TLS or public delegation claim. No changes to system DNS or CA trust. No paid resources.
+
+Cloudflare D1 verified six active published names: mahquantum.ahi and www.mahquantum.ahi -> AHI gateway landing page (not migrated corporate website); api and status -> health; admin and registry -> control. Root mappings added only where origin was unset; no public DNS edits. Extension 0.2 source commit c7c5788961e041a33aa2c825c5367811f8fd2b16. Direct Chrome navigation remains unverified on a real device. Public visitors use workers.dev without installation. Native .ahi/global access remains unavailable. No Vercel or paid resources activated.
