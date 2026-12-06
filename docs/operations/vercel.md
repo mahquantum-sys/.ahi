@@ -1,3 +1,3 @@
-# Vercel frontend handoff
+# Superseded
 
-For eligible personal/noncommercial testing only: import mahquantum-sys/.ahi, root directory apps/portal, framework Other, output public, no environment variables. Do not send administrator credentials through Vercel; Control Centre opens the actual Cloudflare Worker directly. Vercel Hobby forbids commercial use (https://vercel.com/docs/plans/hobby and https://vercel.com/docs/limits/fair-use-guidelines). For the corporate platform use Cloudflare Free; no purchase authorized. No Vercel deployment performed. Native .ahi HTTPS and global DNS cannot be achieved by Vercel deployment.
+Owner explicitly withdrew Vercel hosting. Cloudflare is the sole active hosting platform. No Vercel deployment or billing activation was performed. Historical portal source is retained for version history; it is not the deployment target.

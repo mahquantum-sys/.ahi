@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://ahi-network.mahquantum-c4c.workers.dev/open?name=mahquantum.ahi"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://mahquantum\\.ahi/?$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://ahi-network.mahquantum-c4c.workers.dev/open?name=www.mahquantum.ahi"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://www\\.mahquantum\\.ahi/?$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://ahi-network.mahquantum-c4c.workers.dev/open?name=api.mahquantum.ahi"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://api\\.mahquantum\\.ahi/?$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://ahi-network.mahquantum-c4c.workers.dev/open?name=admin.mahquantum.ahi"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://admin\\.mahquantum\\.ahi/?$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://ahi-network.mahquantum-c4c.workers.dev/open?name=registry.mahquantum.ahi"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://registry\\.mahquantum\\.ahi/?$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://ahi-network.mahquantum-c4c.workers.dev/open?name=status.mahquantum.ahi"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://status\\.mahquantum\\.ahi/?$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  }
+]

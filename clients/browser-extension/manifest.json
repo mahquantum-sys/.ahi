@@ -1,12 +1,36 @@
 {
   "manifest_version": 3,
   "name": "AHI Connect",
-  "version": "0.1.0",
-  "description": "Open private AHI addresses via the HTTPS compatibility gateway.",
+  "version": "0.2.0",
+  "description": "Open private AHI addresses through the Cloudflare HTTPS gateway.",
   "omnibox": {
     "keyword": "ahi"
   },
   "background": {
     "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "AHI Connect",
+    "default_popup": "popup.html"
+  },
+  "permissions": [
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "*://mahquantum.ahi/*",
+    "*://www.mahquantum.ahi/*",
+    "*://api.mahquantum.ahi/*",
+    "*://admin.mahquantum.ahi/*",
+    "*://registry.mahquantum.ahi/*",
+    "*://status.mahquantum.ahi/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ahi_root_navigation",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
   }
 }
